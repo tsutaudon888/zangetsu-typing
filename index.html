@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>斬撃タイピング - 斬鉄 (ZANTETSU)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;900&family=Zen+Antique&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0608;
+      --crimson: #e11d48;
+      --gold: #f59e0b;
+      --cyan: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      font-family: 'Noto Serif JP', serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .font-brush {
+      font-family: 'Zen Antique', 'Noto Serif JP', serif;
+    }
+
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* 背景の和風ダークグラデーション */
+    .bg-wafu {
+      background:
+        radial-gradient(circle at 50% 28%, rgba(185, 28, 28, 0.22) 0%, rgba(15, 7, 12, 0.85) 52%, #050305 100%),
+        linear-gradient(180deg, #160910 0%, #090507 100%);
+    }
+
+    /* 満月の光彩 */
+    .moon-glow {
+      box-shadow:
+        0 0 60px rgba(254, 243, 199, 0.35),
+        0 0 120px rgba(225, 29, 72, 0.25),
+        inset 0 0 30px rgba(255, 255, 255, 0.5);
+    }
+
+    /* FEVER時のオーラ */
+    .fever-active .bg-wafu {
+      background:
+        radial-gradient(circle at 50% 30%, rgba(245, 158, 11, 0.28) 0%, rgba(159, 18, 57, 0.35) 45%, #090306 100%);
+    }
+
+    /* ミス時の赤フラッシュ */
+    @keyframes missFlash {
+      0% { background-color: rgba(220, 38, 38, 0.42); }
+      100% { background-color: rgba(220, 38, 38, 0); }
+    }
+    .miss-flash {
+      animation: missFlash 0.22s ease-out forwards;
+    }
+
+    /* 画面シェイク */
+    @keyframes screenShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-8px, 6px) rotate(-0.6deg); }
+      40% { transform: translate(9px, -5px) rotate(0.6deg); }
+      60% { transform: translate(-6px, -4px) rotate(-0.4deg); }
+      80% { transform: translate(5px, 4px) rotate(0.3deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    .shake-light {
+      animation: screenShake 0.14s ease-out;
+    }
+
+    @keyframes screenShakeHeavy {
+      0% { transform: translate(0, 0) scale(1.01); }
+      15% { transform: translate(-15px, 12px) rotate(-1.4deg) scale(1.02); }
+      35% { transform: translate(16px, -10px) rotate(1.4deg) scale(1.02); }
+      55% { transform: translate(-11px, -8px) rotate(-0.8deg); }
+      75% { transform: translate(9px, 7px) rotate(0.6deg); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+    .shake-heavy {
+      animation: screenShakeHeavy 0.32s ease-out;
+    }
+
+    /* 敵の被弾フラッシュ */
+    @keyframes enemyHit {
+      0% { filter: brightness(3.2) contrast(1.4) drop-shadow(0 0 25px #fff); transform: scale(1.06); }
+      100% { filter: brightness(1) contrast(1) drop-shadow(0 0 18px rgba(225, 29, 72, 0.45)); transform: scale(1); }
+    }
+    .enemy-hit {
+      animation: enemyHit 0.15s ease-out;
+    }
+
+    /* 敵の呼吸アニメーション */
+    @keyframes enemyFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+    .enemy-idle {
+      animation: enemyFloat 3.2s ease-in-out infinite;
+    }
+
+    /* 敵が真っ二つに斬れるアニメーション */
+    .split-left {
+      transform: translate(-120px, -45px) rotate(-18deg) scale(0.92);
+      opacity: 0;
+      filter: brightness(2.5) drop-shadow(0 0 30px #f59e0b);
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease-in;
+    }
+    .split-right {
+      transform: translate(120px, 50px) rotate(18deg) scale(0.92);
+      opacity: 0;
+      filter: brightness(2.5) drop-shadow(0 0 30px #e11d48);
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease-in;
+    }
+
+    /* 和風ボタン */
+    .btn-katana {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 6px 24px rgba(225, 29, 72, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-katana::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: skewX(-25deg);
+      transition: left 0.45s ease;
+    }
+    .btn-katana:hover::before {
+      left: 140%;
+    }
+    .btn-katana:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 10px 32px rgba(225, 29, 72, 0.55);
+    }
+    .btn-katana:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* 文字の輝き */
+    .text-glow-gold {
+      text-shadow: 0 0 14px rgba(245, 158, 11, 0.85), 0 0 28px rgba(225, 29, 72, 0.5);
+    }
+    .text-glow-crimson {
+      text-shadow: 0 0 14px rgba(225, 29, 72, 0.9), 0 0 30px rgba(225, 29, 72, 0.6);
+    }
+    .text-glow-cyan {
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.9);
+    }
+
+    /* FEVERバナー */
+    @keyframes feverPulse {
+      0%, 100% { opacity: 0.9; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+    .fever-badge {
+      animation: feverPulse 0.65s ease-in-out infinite;
+    }
+
+    /* Canvasはポインターイベント透過 */
+    canvas {
+      pointer-events: none;
+    }
+
+    /* 画面の高さが足りない場合も、下部までスクロールして表示できるようにする */
+    html {
+      height: 100%;
+    }
+
+    #game-root {
+      min-height: 0;
+    }
+
+    main {
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(244, 63, 94, 0.45) transparent;
+      scroll-padding-bottom: 1rem;
+    }
+
+    #start-screen,
+    #result-screen {
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      align-items: safe center;
+    }
+
+    #start-screen > .start-panel,
+    #result-screen > div {
+      flex-shrink: 0;
+      margin-block: auto;
+    }
+
+    /* モバイルブラウザのアドレスバーを除いた実表示領域に合わせる */
+    @supports (height: 100dvh) {
+      body {
+        height: 100dvh;
+        min-height: 100dvh;
+      }
+
+      #game-root {
+        height: 100dvh;
+      }
+    }
+  </style>
+</head>
+<body class="relative h-screen w-screen overflow-hidden select-none">
+
+  <!-- ゲーム全体ラッパー（スクリーンシェイク対象） -->
+  <div id="game-root" class="relative w-full h-full bg-wafu transition-colors duration-500 flex flex-col">
+
+    <!-- 背景満月と雲 -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden z-0">
+      <div class="moon-glow absolute left-1/2 top-[12%] -translate-x-1/2 w-56 h-56 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-amber-50 via-rose-100 to-rose-300/80 opacity-80"></div>
+      <!-- 遠景の山シルエット -->
+      <svg class="absolute bottom-0 left-0 w-full h-48 opacity-55" viewBox="0 0 1440 220" preserveAspectRatio="none">
+        <path fill="#14080e" d="M0,170 L180,95 L340,150 L540,70 L760,140 L980,85 L1210,135 L1440,80 L1440,220 L0,220 Z"/>
+        <path fill="#090407" d="M0,190 L240,120 L480,175 L720,115 L960,165 L1220,125 L1440,160 L1440,220 L0,220 Z"/>
+      </svg>
+    </div>
+
+    <!-- 背景パーティクル（桜・火の粉）キャンバス -->
+    <canvas id="bg-canvas" class="absolute inset-0 w-full h-full z-[1]"></canvas>
+
+    <!-- 斬撃エフェクト＆火花キャンバス（最前面寄り） -->
+    <canvas id="fx-canvas" class="absolute inset-0 w-full h-full z-20"></canvas>
+
+    <!-- ミスフラッシュオーバーレイ -->
+    <div id="miss-overlay" class="pointer-events-none absolute inset-0 z-30"></div>
+
+    <!-- ヘッダーHUD -->
+    <header class="relative z-40 w-full px-4 sm:px-8 pt-4 pb-2 flex items-center justify-between gap-2">
+      <!-- 左：タイトル＆モード表示 -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-rose-500/50 bg-black/50 flex items-center justify-center shadow-lg">
+          <span class="font-brush text-rose-400 text-lg sm:text-xl">斬</span>
+        </div>
+        <div>
+          <h1 class="font-brush text-base sm:text-lg tracking-widest text-amber-100 leading-none">斬鉄 <span class="font-cinzel text-xs text-rose-400 hidden sm:inline">ZANTETSU</span></h1>
+          <p id="mode-indicator" class="text-[10px] sm:text-xs text-rose-300/80 tracking-widest mt-0.5">待機中</p>
+        </div>
+      </div>
+
+      <!-- 中央：スコア・タイマー（プレイ中のみ表示） -->
+      <div id="hud-stats" class="hidden flex items-center gap-4 sm:gap-8 bg-black/55 backdrop-blur-md border border-rose-500/30 rounded-full px-4 sm:px-7 py-1.5 shadow-xl">
+        <div class="text-center">
+          <div class="text-[10px] tracking-widest text-slate-400">時間</div>
+          <div id="hud-time" class="font-cinzel text-lg sm:text-xl font-bold text-amber-300 leading-tight">60</div>
+        </div>
+        <div class="w-px h-7 bg-rose-500/30"></div>
+        <div class="text-center">
+          <div class="text-[10px] tracking-widest text-slate-400">討伐</div>
+          <div id="hud-kills" class="font-cinzel text-lg sm:text-xl font-bold text-rose-400 leading-tight">0</div>
+        </div>
+        <div class="w-px h-7 bg-rose-500/30"></div>
+        <div class="text-center">
+          <div class="text-[10px] tracking-widest text-slate-400">得点</div>
+          <div id="hud-score" class="font-cinzel text-lg sm:text-xl font-bold text-white leading-tight">0</div>
+        </div>
+      </div>
+
+      <!-- 右：サウンド切替＆リタイア -->
+      <div class="flex items-center gap-2">
+        <button id="btn-language" class="px-3 py-2 rounded-xl bg-black/50 hover:bg-rose-950/60 border border-rose-500/35 text-amber-100 transition text-xs sm:text-sm" type="button">EN</button>
+        <button id="btn-sound" class="p-2.5 rounded-xl bg-black/50 hover:bg-rose-950/60 border border-rose-500/35 text-amber-100 transition flex items-center gap-1.5 text-xs sm:text-sm" title="サウンド ON/OFF">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="hidden sm:inline">音あり</span>
+        </button>
+        <button id="btn-quit" class="hidden px-3 py-2 rounded-xl bg-black/50 hover:bg-rose-900/60 border border-rose-500/35 text-rose-200 transition text-xs sm:text-sm">
+          終了
+        </button>
+      </div>
+    </header>
+
+    <!-- メインステージ -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-between px-4 pb-6 pt-2">
+
+      <!-- コンボ・FEVER表示エリア -->
+      <div class="w-full max-w-2xl flex items-center justify-between h-12 px-2">
+        <div id="stage-indicator" class="hidden px-3 py-1 rounded-full border border-amber-400/35 bg-black/55 text-amber-200 text-[10px] sm:text-xs tracking-[0.18em] shadow-lg">STAGE 1 · BLOSSOM PATH</div>
+        <div id="combo-container" class="opacity-0 transition-opacity duration-200 flex items-baseline gap-2">
+          <span id="combo-count" class="font-cinzel text-3xl sm:text-5xl font-black text-amber-300 text-glow-gold leading-none">0</span>
+          <span class="font-cinzel text-xs sm:text-sm tracking-[0.2em] text-rose-300">COMBO</span>
+        </div>
+        <div id="fever-badge" class="hidden fever-badge px-4 py-1 rounded-full bg-gradient-to-r from-rose-600 via-amber-500 to-rose-600 border border-amber-200/80 shadow-lg shadow-amber-500/40">
+          <span class="font-cinzel text-xs sm:text-sm font-black tracking-[0.25em] text-white">🔥 FEVER 🔥</span>
+        </div>
+        <div id="slash-tier" class="hidden text-right">
+          <span id="slash-tier-label" class="text-xs sm:text-sm font-bold tracking-widest text-slate-200">白刃</span>
+        </div>
+      </div>
+
+      <!-- 敵キャラクター表示エリア -->
+      <div class="relative flex-1 w-full max-w-xl flex flex-col items-center justify-center min-h-[210px] sm:min-h-[260px]">
+        <!-- 敵の名前＆HPバー -->
+        <div id="enemy-hud" class="hidden w-full max-w-xs sm:max-w-sm mb-3">
+          <div class="flex items-center justify-between text-xs sm:text-sm mb-1 px-1">
+            <span id="enemy-name" class="font-brush tracking-widest text-rose-200">影武者</span>
+            <span id="enemy-hp-text" class="font-cinzel text-amber-300 font-bold">HP 4/4</span>
+          </div>
+          <div class="w-full h-2.5 bg-black/75 border border-rose-500/40 rounded-full overflow-hidden p-0.5">
+            <div id="enemy-hp-bar" class="h-full rounded-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-400 transition-all duration-150" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- 敵SVGコンテナ（分割アニメーション対応） -->
+        <div id="enemy-stage" class="relative w-48 h-48 sm:w-64 sm:h-64 flex items-center justify-center">
+          <!-- 通常表示用 -->
+          <div id="enemy-normal" class="w-full h-full flex items-center justify-center enemy-idle transition-transform duration-150"></div>
+          <!-- 斬撃撃破時の左右分割用 -->
+          <div id="enemy-split-left" class="hidden absolute inset-0 w-full h-full flex items-center justify-center" style="clip-path: polygon(0 0, 58% 0, 42% 100%, 0 100%);"></div>
+          <div id="enemy-split-right" class="hidden absolute inset-0 w-full h-full flex items-center justify-center" style="clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%);"></div>
+        </div>
+      </div>
+
+      <!-- お題単語＆ローマ字入力パネル -->
+      <div id="word-panel" class="hidden w-full max-w-3xl bg-black/65 backdrop-blur-md border border-rose-500/40 rounded-2xl px-4 sm:px-8 py-4 sm:py-6 shadow-2xl shadow-black/80 text-center">
+        <!-- ふりがな -->
+        <div id="word-kana" class="text-sm sm:text-base text-rose-300/90 tracking-[0.25em] mb-1 font-medium"></div>
+        <!-- 漢字・お題 -->
+        <div id="word-kanji" class="font-brush text-3xl sm:text-5xl text-white tracking-[0.18em] mb-3 text-glow-crimson"></div>
+        <!-- ローマ字表示（1文字ずつハイライト） -->
+        <div id="word-romaji" class="font-cinzel text-2xl sm:text-4xl font-bold tracking-[0.12em] flex flex-wrap items-center justify-center gap-x-0.5 min-h-[2.6rem]"></div>
+        <!-- 入力進捗：現在の単語をどこまで打てたか表示 -->
+        <div id="typing-progress" class="max-w-xl mx-auto mt-4 px-1">
+          <div class="flex items-center justify-between text-[10px] sm:text-xs tracking-widest mb-2">
+            <span id="typing-progress-label" class="text-rose-200">入力進捗</span>
+            <span id="typing-progress-count" class="font-cinzel text-amber-300">0 / 0</span>
+          </div>
+          <div class="h-2 rounded-full bg-black/80 border border-rose-500/30 overflow-hidden">
+            <div id="typing-progress-fill" class="h-full rounded-full bg-gradient-to-r from-rose-600 via-amber-400 to-amber-200 transition-all duration-100" style="width:0%"></div>
+          </div>
+        </div>
+        <!-- 補助メッセージ -->
+        <p class="text-[11px] sm:text-xs text-slate-400 mt-3 tracking-widest">
+          キーボードで直接タイプして敵を斬り伏せよ！
+        </p>
+      </div>
+
+    </main>
+
+    <!-- スタート画面オーバーレイ -->
+    <div id="start-screen" class="absolute inset-0 z-50 bg-[radial-gradient(ellipse_at_50%_35%,rgba(127,29,29,.28),rgba(0,0,0,.88)_68%)] backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+      <div class="start-panel relative w-full max-w-xl rounded-[2rem] bg-gradient-to-b from-[#24101a]/95 via-[#12080e]/98 to-[#080407]/98 border border-rose-300/30 p-6 sm:p-9 text-center shadow-[0_25px_100px_rgba(0,0,0,.8),0_0_55px_rgba(190,24,63,.18)]">
+        <div class="pointer-events-none absolute inset-3 rounded-[1.55rem] border border-amber-200/10"></div>
+        <div class="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-44 h-44 rounded-full bg-rose-500/10 blur-3xl"></div>
+        <div class="relative flex justify-end mb-2">
+          <button id="start-language" type="button" class="px-4 py-2 rounded-full border border-amber-200/35 bg-black/45 hover:bg-rose-950/70 text-amber-100 text-xs tracking-[0.18em] transition shadow-lg">🌐 ENGLISH</button>
+        </div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-amber-400/40 bg-amber-500/10 text-amber-300 text-xs tracking-[0.25em] mb-4">
+          <span>和風・斬撃タイピング</span>
+        </div>
+
+        <h2 class="font-brush text-5xl sm:text-6xl text-white tracking-[0.15em] text-glow-crimson mb-2 drop-shadow-2xl">斬鉄</h2>
+        <p class="font-cinzel text-xs sm:text-sm tracking-[0.55em] text-rose-300 mb-4">ZANTETSU</p>
+        <div class="flex items-center justify-center gap-3 mb-5 opacity-70"><span class="h-px w-12 bg-gradient-to-r from-transparent to-amber-300"></span><span class="text-amber-200 text-xs">✦</span><span class="h-px w-12 bg-gradient-to-l from-transparent to-amber-300"></span></div>
+
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-7">
+          文字を打つたびに鋭い斬撃が敵を切り裂く！<br>
+          コンボを繋げて刃を<span class="text-cyan-300 font-bold">蒼</span>・<span class="text-amber-300 font-bold">金</span>・<span class="text-rose-400 font-bold">紅蓮</span>へと昇華させよ。
+        </p>
+
+        <!-- モード選択 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-7">
+          <button id="mode-time" class="mode-btn p-4 rounded-2xl border-2 border-rose-400/80 bg-gradient-to-br from-rose-950/80 to-black/60 text-left transition shadow-lg shadow-rose-950/30 hover:-translate-y-1">
+            <div class="font-brush text-lg text-amber-200 mb-1">60秒 討伐戦</div>
+            <div class="text-[11px] text-slate-300">制限時間内に何体斬れるか挑むタイムアタック</div>
+          </button>
+          <button id="mode-endless" class="mode-btn p-4 rounded-2xl border-2 border-white/15 bg-gradient-to-br from-white/5 to-black/60 hover:border-rose-400/70 hover:-translate-y-1 text-left transition shadow-lg">
+            <div class="font-brush text-lg text-slate-200 mb-1">無限 修行道</div>
+            <div class="text-[11px] text-slate-400">時間無制限で心ゆくまで斬撃を極める</div>
+          </button>
+        </div>
+
+        <button id="btn-start" class="btn-katana relative z-10 w-full py-4 rounded-2xl bg-gradient-to-r from-rose-800 via-red-600 to-rose-800 border border-amber-200/50 font-brush text-xl sm:text-2xl tracking-[0.25em] text-white shadow-[0_8px_35px_rgba(190,24,63,.3)]">
+          抜刀して開始
+        </button>
+
+        <p class="text-[11px] text-slate-400 mt-4 tracking-widest">
+          [ Enter ] キーでも即座に開戦できます
+        </p>
+      </div>
+    </div>
+
+    <!-- リザルト画面オーバーレイ -->
+    <div id="result-screen" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-lg rounded-3xl bg-gradient-to-b from-[#1a0b12]/95 to-[#0b0508]/95 border border-amber-400/45 p-6 sm:p-9 text-center shadow-2xl shadow-black">
+        <div class="text-xs tracking-[0.35em] text-amber-300 mb-1">戦果報告</div>
+        <h2 id="result-title" class="font-brush text-4xl sm:text-5xl text-white text-glow-gold tracking-widest mb-6">討伐完了</h2>
+
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-6">
+          <div class="p-3.5 rounded-2xl bg-black/50 border border-rose-500/30">
+            <div class="text-[11px] text-slate-400 tracking-widest mb-1">総合得点</div>
+            <div id="res-score" class="font-cinzel text-2xl sm:text-3xl font-black text-amber-300">0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-black/50 border border-rose-500/30">
+            <div class="text-[11px] text-slate-400 tracking-widest mb-1">討伐数</div>
+            <div id="res-kills" class="font-cinzel text-2xl sm:text-3xl font-black text-rose-400">0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-black/50 border border-rose-500/30">
+            <div class="text-[11px] text-slate-400 tracking-widest mb-1">打鍵速度 (WPM)</div>
+            <div id="res-wpm" class="font-cinzel text-xl sm:text-2xl font-bold text-cyan-300">0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-black/50 border border-rose-500/30">
+            <div class="text-[11px] text-slate-400 tracking-widest mb-1">正確率</div>
+            <div id="res-accuracy" class="font-cinzel text-xl sm:text-2xl font-bold text-emerald-300">100%</div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-rose-950/35 border border-rose-500/25 mb-6 text-sm">
+          <span class="text-slate-300 tracking-widest">最大コンボ</span>
+          <span id="res-max-combo" class="font-cinzel text-xl font-bold text-amber-300">0</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="btn-retry" class="btn-katana flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 border border-rose-300/50 font-brush text-lg tracking-[0.2em] text-white">
+            再び斬る
+          </button>
+          <button id="btn-back-title" class="px-6 py-3.5 rounded-2xl bg-black/60 hover:bg-white/10 border border-white/20 text-slate-200 font-brush text-base tracking-widest transition">
+            戻る
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. サウンドエンジン（Web Audio API による刀・斬撃音の合成）
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        return this.enabled;
+      }
+
+      // ノイズバッファ生成（風切り・斬撃音用）
+      createNoiseBuffer(duration = 0.25) {
+        const sampleRate = this.ctx.sampleRate;
+        const length = Math.floor(sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, length, sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        return buffer;
+      }
+
+      // 通常斬撃音「シャキーン！／ザシュッ！」
+      playSlash(combo = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const pitchBoost = Math.min(combo * 18, 450);
+
+        // 1. 鋭い金属音（刀の鳴り）
+        const osc = this.ctx.createOscillator();
+        const oscGain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(1600 + pitchBoost, now);
+        osc.frequency.exponentialRampToValueAtTime(280, now + 0.11);
+
+        oscGain.gain.setValueAtTime(0.11, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(2600 + pitchBoost, now);
+        filter.Q.setValueAtTime(2.5, now);
+
+        osc.connect(filter);
+        filter.connect(oscGain);
+        oscGain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+
+        // 2. 空気を切り裂くノイズ「ザシュッ」
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.createNoiseBuffer(0.14);
+
+        const noiseFilter = this.ctx.createBiquadFilter();
+        noiseFilter.type = 'highpass';
+        noiseFilter.frequency.setValueAtTime(2200, now);
+        noiseFilter.frequency.exponentialRampToValueAtTime(600, now + 0.12);
+
+        const noiseGain = this.ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.22, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+        noise.connect(noiseFilter);
+        noiseFilter.connect(noiseGain);
+        noiseGain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      // 撃破フィニッシュ音「ズバァッ！」
+      playKill() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+
+        // 重厚な低音インパクト
+        const sub = this.ctx.createOscillator();
+        const subGain = this.ctx.createGain();
+        sub.type = 'triangle';
+        sub.frequency.setValueAtTime(190, now);
+        sub.frequency.exponentialRampToValueAtTime(38, now + 0.35);
+
+        subGain.gain.setValueAtTime(0.45, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+        sub.connect(subGain);
+        subGain.connect(this.ctx.destination);
+        sub.start(now);
+        sub.stop(now + 0.4);
+
+        // 裂くようなロングノイズ
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.createNoiseBuffer(0.32);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(3200, now);
+        filter.frequency.exponentialRampToValueAtTime(420, now + 0.3);
+        filter.Q.setValueAtTime(1.2, now);
+
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.34, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(this.ctx.destination);
+        noise.start(now);
+
+        // 高音のキーン（残響）
+        const ring = this.ctx.createOscillator();
+        const ringGain = this.ctx.createGain();
+        ring.type = 'sine';
+        ring.frequency.setValueAtTime(2400, now + 0.02);
+        ring.frequency.exponentialRampToValueAtTime(1850, now + 0.35);
+
+        ringGain.gain.setValueAtTime(0.09, now + 0.02);
+        ringGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+        ring.connect(ringGain);
+        ringGain.connect(this.ctx.destination);
+        ring.start(now + 0.02);
+        ring.stop(now + 0.38);
+      }
+
+      // ミスタイプ音（不協和音・鈍い音）
+      playMiss() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        [155, 168].forEach((freq) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(90, now + 0.14);
+
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        });
+      }
+
+      // 抜刀（開始）音
+      playStart() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1100, now);
+        osc.frequency.exponentialRampToValueAtTime(2900, now + 0.22);
+
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // =========================================================================
+    // 2. お題データ（和風・侍・戦いの単語）と敵SVGデータ
+    // =========================================================================
+    const WORD_LIST = [
+      { kanji: '刀', kana: 'かたな' },
+      { kanji: '侍', kana: 'さむらい' },
+      { kanji: '一閃', kana: 'いっせん' },
+      { kanji: '紅蓮', kana: 'ぐれん' },
+      { kanji: '奥義', kana: 'おうぎ' },
+      { kanji: '月光', kana: 'げっこう' },
+      { kanji: '桜吹雪', kana: 'さくらふぶき' },
+      { kanji: '龍虎', kana: 'りゅうこ' },
+      { kanji: '疾風', kana: 'しっぷう' },
+      { kanji: '無双', kana: 'むそう' },
+      { kanji: '炎上', kana: 'えんじょう' },
+      { kanji: '雷鳴', kana: 'らいめい' },
+      { kanji: '鬼神', kana: 'きじん' },
+      { kanji: '天下統一', kana: 'てんかとういつ' },
+      { kanji: '電光石火', kana: 'でんこうせっか' },
+      { kanji: '斬撃', kana: 'ざんげき' },
+      { kanji: '抜刀', kana: 'ばっとう' },
+      { kanji: '居合', kana: 'いあい' },
+      { kanji: '武士道', kana: 'ぶしどう' },
+      { kanji: '神風', kana: 'かみかぜ' },
+      { kanji: '黒炎', kana: 'こくえん' },
+      { kanji: '覇王', kana: 'はおう' },
+      { kanji: '修羅', kana: 'しゅら' },
+      { kanji: '夜叉', kana: 'やしゃ' },
+      { kanji: '天魔', kana: 'てんま' },
+      { kanji: '風林火山', kana: 'ふうりんかざん' },
+      { kanji: '明鏡止水', kana: 'めいきょうしすい' },
+      { kanji: '一刀両断', kana: 'いっとうりょうだん' },
+      { kanji: '百花繚乱', kana: 'ひゃっかりょうらん' },
+      { kanji: '兜割', kana: 'かぶとわり' },
+      { kanji: '影武者', kana: 'かげむしゃ' },
+      { kanji: '剣豪', kana: 'けんごう' },
+      { kanji: '必殺', kana: 'ひっさつ' },
+      { kanji: '閃光', kana: 'せんこう' },
+      { kanji: '妖刀', kana: 'ようとう' }
+    ];
+
+    // 柔軟なローマ字変換テーブル（かな1〜2文字 → 許容ローマ字配列）
+    const KANA_ROMA_MAP = {
+      'きゃ':['kya'],'きゅ':['kyu'],'きょ':['kyo'],
+      'しゃ':['sha','sya'],'しゅ':['shu','syu'],'しょ':['sho','syo'],
+      'ちゃ':['cha','tya'],'ちゅ':['chu','tyu'],'ちょ':['cho','tyo'],
+      'にゃ':['nya'],'にゅ':['nyu'],'にょ':['nyo'],
+      'ひゃ':['hya'],'ひゅ':['hyu'],'ひょ':['hyo'],
+      'みゃ':['mya'],'みゅ':['myu'],'みょ':['myo'],
+      'りゃ':['rya'],'りゅ':['ryu'],'りょ':['ryo'],
+      'ぎゃ':['gya'],'ぎゅ':['gyu'],'ぎょ':['gyo'],
+      'じゃ':['ja','zya','jya'],'じゅ':['ju','zyu','jyu'],'じょ':['jo','zyo','jyo'],
+      'びゃ':['bya'],'びゅ':['byu'],'びょ':['byo'],
+      'ぴゃ':['pya'],'ぴゅ':['pyu'],'ぴょ':['pyo'],
+      'あ':['a'],'い':['i'],'う':['u'],'え':['e'],'お':['o'],
+      'か':['ka'],'き':['ki'],'く':['ku'],'け':['ke'],'こ':['ko'],
+      'さ':['sa'],'し':['si','shi','ci'],'す':['su'],'せ':['se'],'そ':['so'],
+      'た':['ta'],'ち':['ti','chi'],'つ':['tu','tsu'],'て':['te'],'と':['to'],
+      'な':['na'],'に':['ni'],'ぬ':['nu'],'ね':['ne'],'の':['no'],
+      'は':['ha'],'ひ':['hi'],'ふ':['fu','hu'],'へ':['he'],'ほ':['ho'],
+      'ま':['ma'],'み':['mi'],'む':['mu'],'め':['me'],'も':['mo'],
+      'や':['ya'],'ゆ':['yu'],'よ':['yo'],
+      'ら':['ra'],'り':['ri'],'る':['ru'],'れ':['re'],'ろ':['ro'],
+      'わ':['wa'],'を':['wo'],'ん':['nn','n'],
+      'が':['ga'],'ぎ':['gi'],'ぐ':['gu'],'げ':['ge'],'ご':['go'],
+      'ざ':['za'],'じ':['ji','zi'],'ず':['zu'],'ぜ':['ze'],'ぞ':['zo'],
+      'だ':['da'],'ぢ':['di'],'づ':['du'],'で':['de'],'ど':['do'],
+      'ば':['ba'],'び':['bi'],'ぶ':['bu'],'べ':['be'],'ぼ':['bo'],
+      'ぱ':['pa'],'ぴ':['pi'],'ぷ':['pu'],'ぺ':['pe'],'ぽ':['po'],
+      'ぁ':['xa','la'],'ぃ':['xi','li'],'ぅ':['xu','lu'],'ぇ':['xe','le'],'ぉ':['xo','lo'],
+      'ゃ':['xya','lya'],'ゅ':['xyu','lyu'],'ょ':['xyo','lyo'],
+      'っ':['xtu','ltu','xtsu']
+    };
+
+    // ひらがなをチャンク配列（柔軟入力対応）へ分解
+    function parseKanaToChunks(kana) {
+      const chunks = [];
+      let i = 0;
+      while (i < kana.length) {
+        const ch = kana[i];
+        const two = kana.slice(i, i + 2);
+
+        // 促音「っ」の処理（次の子音を重ねる入力を許可）
+        if (ch === 'っ' && i + 1 < kana.length) {
+          const nextTwo = kana.slice(i + 1, i + 3);
+          const nextOne = kana[i + 1];
+          let nextPatterns = null;
+          let nextLen = 1;
+          if (KANA_ROMA_MAP[nextTwo] && nextTwo.length === 2) {
+            nextPatterns = KANA_ROMA_MAP[nextTwo];
+            nextLen = 2;
+          } else if (KANA_ROMA_MAP[nextOne]) {
+            nextPatterns = KANA_ROMA_MAP[nextOne];
+          }
+          if (nextPatterns) {
+            const doubleConsonants = [...new Set(nextPatterns.map(p => p[0]).filter(c => !'aiueon'.includes(c)))];
+            if (doubleConsonants.length > 0) {
+              chunks.push({ patterns: [...doubleConsonants, 'xtu', 'ltu'] });
+              i += 1;
+              continue;
+            }
+          }
+        }
+
+        if (two.length === 2 && KANA_ROMA_MAP[two]) {
+          chunks.push({ patterns: [...KANA_ROMA_MAP[two]] });
+          i += 2;
+        } else if (KANA_ROMA_MAP[ch]) {
+          // 「ん」が末尾でなく母音・y・n以外が続く場合は 'n' 単体も優先的にOK
+          if (ch === 'ん') {
+            const next = kana[i + 1];
+            const isStrict = !next || 'あいうえおなにぬねのやゆよ'.includes(next);
+            chunks.push({ patterns: isStrict ? ['nn', 'n'] : ['n', 'nn'] });
+          } else {
+            chunks.push({ patterns: [...KANA_ROMA_MAP[ch]] });
+          }
+          i += 1;
+        } else {
+          chunks.push({ patterns: [ch] });
+          i += 1;
+        }
+      }
+      return chunks;
+    }
+
+    // 敵キャラクターSVG（侍・鬼・鎧武者・妖狐）
+    const ENEMIES = [
+      {
+        name: '影武者',
+        svg: `
+          <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-[0_0_20px_rgba(225,29,72,0.55)]">
+            <defs>
+              <linearGradient id="armor1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#334155"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+            </defs>
+            <!-- 兜の三日月 -->
+            <path d="M110 20 L132 54 L110 46 L88 54 Z" fill="#f59e0b"/>
+            <path d="M72 48 Q110 18 148 48 Q110 38 72 48 Z" fill="#fbbf24"/>
+            <!-- 兜本体 -->
+            <path d="M55 88 Q110 36 165 88 L175 108 L45 108 Z" fill="url(#armor1)" stroke="#94a3b8" stroke-width="2"/>
+            <!-- 顔（闇と赤い眼光） -->
+            <ellipse cx="110" cy="112" rx="34" ry="26" fill="#090407"/>
+            <path d="M84 108 L102 112 L86 116 Z" fill="#fb7185"/>
+            <path d="M136 108 L118 112 L134 116 Z" fill="#fb7185"/>
+            <!-- 肩鎧 -->
+            <path d="M35 128 L72 118 L66 178 L24 166 Z" fill="#1e293b" stroke="#e11d48" stroke-width="2"/>
+            <path d="M185 128 L148 118 L154 178 L196 166 Z" fill="#1e293b" stroke="#e11d48" stroke-width="2"/>
+            <!-- 胴体 -->
+            <path d="M72 122 L148 122 L156 198 L64 198 Z" fill="url(#armor1)" stroke="#64748b" stroke-width="2"/>
+            <!-- 刀のシルエット -->
+            <path d="M22 192 L195 38 L201 44 L28 198 Z" fill="#e2e8f0" opacity="0.85"/>
+          </svg>`
+      },
+      {
+        name: '紅蓮の鬼',
+        svg: `
+          <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-[0_0_24px_rgba(249,115,22,0.65)]">
+            <!-- 角 -->
+            <path d="M70 72 L48 22 L84 62 Z" fill="#fde68a"/>
+            <path d="M150 72 L172 22 L136 62 Z" fill="#fde68a"/>
+            <!-- 頭 -->
+            <circle cx="110" cy="96" r="46" fill="#7f1d1d" stroke="#ef4444" stroke-width="3"/>
+            <!-- 隈取り・眼光 -->
+            <path d="M74 90 L102 98 L76 105 Z" fill="#fef08a"/>
+            <path d="M146 90 L118 98 L144 105 Z" fill="#fef08a"/>
+            <!-- 牙 -->
+            <path d="M84 122 Q110 132 136 122 L130 112 L118 120 L110 110 L102 120 L90 112 Z" fill="#fef2f2"/>
+            <!-- 肩・体 -->
+            <path d="M40 198 Q110 124 180 198 Z" fill="#450a0a" stroke="#f97316" stroke-width="3"/>
+            <!-- 金砕棒 -->
+            <rect x="160" y="38" width="16" height="140" rx="8" transform="rotate(18 168 108)" fill="#27272a" stroke="#a1a1aa" stroke-width="2"/>
+          </svg>`
+      },
+      {
+        name: '鎧将軍',
+        svg: `
+          <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-[0_0_22px_rgba(245,158,11,0.55)]">
+            <!-- 豪華な鍬形 -->
+            <path d="M110 56 L52 14 L82 66 Z" fill="#fbbf24"/>
+            <path d="M110 56 L168 14 L138 66 Z" fill="#fbbf24"/>
+            <circle cx="110" cy="48" r="10" fill="#e11d48"/>
+            <!-- 兜 -->
+            <path d="M52 98 Q110 38 168 98 L180 118 L40 118 Z" fill="#18181b" stroke="#f59e0b" stroke-width="2.5"/>
+            <!-- 面頬 -->
+            <path d="M78 102 L142 102 L132 138 L88 138 Z" fill="#27272a" stroke="#ef4444" stroke-width="2"/>
+            <circle cx="94" cy="112" r="5" fill="#facc15"/>
+            <circle cx="126" cy="112" r="5" fill="#facc15"/>
+            <!-- 胴と大袖 -->
+            <path d="M24 132 L72 124 L62 188 L14 176 Z" fill="#7f1d1d" stroke="#f59e0b" stroke-width="2"/>
+            <path d="M196 132 L148 124 L158 188 L206 176 Z" fill="#7f1d1d" stroke="#f59e0b" stroke-width="2"/>
+            <path d="M68 130 L152 130 L160 202 L60 202 Z" fill="#18181b" stroke="#f59e0b" stroke-width="2.5"/>
+            <path d="M84 156 L136 156 M80 176 L140 176" stroke="#ef4444" stroke-width="3"/>
+          </svg>`
+      },
+      {
+        name: '妖狐・九尾',
+        svg: `
+          <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-[0_0_24px_rgba(168,85,247,0.6)]">
+            <!-- 尾の光 -->
+            <path d="M110 150 Q42 138 30 72 Q70 100 110 140 Z" fill="#581c87" opacity="0.8"/>
+            <path d="M110 150 Q178 138 190 72 Q150 100 110 140 Z" fill="#581c87" opacity="0.8"/>
+            <!-- 狐面 -->
+            <path d="M68 88 L62 34 L102 72 Z" fill="#f8fafc" stroke="#e11d48" stroke-width="2"/>
+            <path d="M152 88 L158 34 L118 72 Z" fill="#f8fafc" stroke="#e11d48" stroke-width="2"/>
+            <path d="M62 94 Q110 62 158 94 L110 162 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+            <!-- 紅の模様と目 -->
+            <path d="M78 102 L100 108 L80 114 Z" fill="#e11d48"/>
+            <path d="M142 102 L120 108 L140 114 Z" fill="#e11d48"/>
+            <path d="M100 132 L110 146 L120 132" fill="none" stroke="#e11d48" stroke-width="3"/>
+            <!-- 装束 -->
+            <path d="M64 202 L110 146 L156 202 Z" fill="#1e1b4b" stroke="#c084fc" stroke-width="2"/>
+          </svg>`
+      }
+    ];
+
+    // =========================================================================
+    // 3. Canvasエフェクト（桜・火の粉・斬撃・火花パーティクル）
+    // =========================================================================
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+
+    let petals = [];
+    let slashes = [];
+    let particles = [];
+
+    function resizeCanvases() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+
+    // 舞い散る桜・火の粉を初期化
+    for (let i = 0; i < 36; i++) {
+      petals.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 4 + 2.5,
+        vx: -Math.random() * 1.1 - 0.3,
+        vy: Math.random() * 0.9 + 0.4,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.04,
+        isEmber: Math.random() < 0.35
+      });
+    }
+
+    // コンボに応じた斬撃カラーの取得
+    function getSlashStyle(combo) {
+      if (combo >= 30) {
+        return { main: '#f43f5e', glow: '#fbbf24', label: '紅蓮・極', colorClass: 'text-rose-400' };
+      } else if (combo >= 15) {
+        return { main: '#fbbf24', glow: '#fde047', label: '金剛刃', colorClass: 'text-amber-300' };
+      } else if (combo >= 5) {
+        return { main: '#38bdf8', glow: '#7dd3fc', label: '蒼閃', colorClass: 'text-cyan-300' };
+      }
+      return { main: '#ffffff', glow: '#e2e8f0', label: '白刃', colorClass: 'text-slate-100' };
+    }
+
+    // 斬撃エフェクトを追加
+    function spawnSlash(combo, isKill = false) {
+      const enemyRect = document.getElementById('enemy-stage').getBoundingClientRect();
+      const cx = enemyRect.left + enemyRect.width / 2 + (Math.random() - 0.5) * (isKill ? 20 : 80);
+      const cy = enemyRect.top + enemyRect.height / 2 + (Math.random() - 0.5) * (isKill ? 20 : 80);
+      const angle = isKill ? -Math.PI / 6 + (Math.random() - 0.5) * 0.2 : (Math.random() * Math.PI) - Math.PI / 2;
+      const style = getSlashStyle(combo);
+
+      slashes.push({
+        x: cx,
+        y: cy,
+        angle,
+        length: isKill ? 580 : 280 + Math.random() * 140,
+        width: isKill ? 22 : 11,
+        color: isKill ? '#fbbf24' : style.main,
+        glow: isKill ? '#e11d48' : style.glow,
+        life: 1,
+        decay: isKill ? 0.045 : 0.085
+      });
+
+      // 火花・血しぶき風パーティクル生成
+      const count = isKill ? 48 : 16;
+      for (let i = 0; i < count; i++) {
+        const spread = (Math.random() - 0.5) * (isKill ? Math.PI * 2 : 1.4);
+        const pAngle = angle + spread;
+        const speed = (isKill ? 6 : 4) + Math.random() * (isKill ? 14 : 9);
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(pAngle) * speed,
+          vy: Math.sin(pAngle) * speed,
+          size: (isKill ? 4 : 2.5) + Math.random() * 3.5,
+          color: Math.random() < 0.45 ? '#e11d48' : (Math.random() < 0.5 ? '#fbbf24' : style.main),
+          life: 1,
+          decay: 0.025 + Math.random() * 0.035
+        });
+      }
+    }
+
+    // アニメーションループ
+    function animateFX() {
+      // 背景キャンバス更新
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      for (const p of petals) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.x < -20) p.x = bgCanvas.width + 20;
+        if (p.y > bgCanvas.height + 20) {
+          p.y = -20;
+          p.x = Math.random() * bgCanvas.width;
+        }
+        bgCtx.save();
+        bgCtx.translate(p.x, p.y);
+        bgCtx.rotate(p.rot);
+        if (p.isEmber) {
+          bgCtx.fillStyle = 'rgba(251, 146, 60, 0.7)';
+          bgCtx.beginPath();
+          bgCtx.arc(0, 0, p.r * 0.5, 0, Math.PI * 2);
+          bgCtx.fill();
+        } else {
+          bgCtx.fillStyle = 'rgba(251, 113, 133, 0.55)';
+          bgCtx.beginPath();
+          bgCtx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+        bgCtx.restore();
+      }
+
+      // 斬撃・火花キャンバス更新
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+      // 斬撃描画
+      for (let i = slashes.length - 1; i >= 0; i--) {
+        const s = slashes[i];
+        s.life -= s.decay;
+        if (s.life <= 0) {
+          slashes.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.translate(s.x, s.y);
+        fxCtx.rotate(s.angle);
+        fxCtx.globalAlpha = Math.max(0, s.life);
+
+        // 外光
+        fxCtx.shadowColor = s.glow;
+        fxCtx.shadowBlur = 24;
+        fxCtx.fillStyle = s.color;
+        fxCtx.beginPath();
+        fxCtx.moveTo(-s.length / 2, 0);        fxCtx.quadraticCurveTo(0, -s.width * s.life, s.length / 2, 0);
+        fxCtx.quadraticCurveTo(0, s.width * s.life, -s.length / 2, 0);
+        fxCtx.fill();
+
+        // 中心の白線
+        fxCtx.fillStyle = '#ffffff';
+        fxCtx.beginPath();
+        fxCtx.moveTo(-s.length * 0.45, 0);
+        fxCtx.quadraticCurveTo(0, -s.width * 0.35 * s.life, s.length * 0.45, 0);
+        fxCtx.quadraticCurveTo(0, s.width * 0.35 * s.life, -s.length * 0.45, 0);
+        fxCtx.fill();
+
+        fxCtx.restore();
+      }
+
+      // パーティクル描画
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vx *= 0.94;
+        pt.vy = pt.vy * 0.94 + 0.15;
+        pt.life -= pt.decay;
+        if (pt.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, pt.life);
+        fxCtx.fillStyle = pt.color;
+        fxCtx.shadowColor = pt.color;
+        fxCtx.shadowBlur = 8;
+        fxCtx.beginPath();
+        fxCtx.arc(pt.x, pt.y, pt.size * pt.life, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.restore();
+      }
+
+      requestAnimationFrame(animateFX);
+    }
+
+    // =========================================================================
+    // 4. ゲーム状態管理・メインロジック
+    // =========================================================================
+    const state = {
+      isPlaying: false,
+      mode: 'time', // 'time' or 'endless'
+      timeLeft: 60,
+      timerId: null,
+      startTime: 0,
+      score: 0,
+      kills: 0,
+      combo: 0,
+      maxCombo: 0,
+      correctKeys: 0,
+      missKeys: 0,
+      currentWord: null,
+      chunks: [],
+      chunkIndex: 0,
+      charIndexInChunk: 0,
+      typedRomaji: '',
+      enemyHpMax: 1,
+      enemyHp: 1,
+      isTransitioning: false,
+      lastWordKanji: '',
+      language: 'ja',
+      bossActive: false,
+      bossHp: 0,
+      bossHpMax: 0,
+      stage: 1
+    };
+
+    // 言語設定（既存のゲーム処理には影響させず、表示と出題だけを切り替える）
+    // 英語モードも漢字を主表示にし、英単語をルビ（読み）として添える。
+    const ENGLISH_WORDS = [
+      { word:'sword', kanji:'剣' }, { word:'samurai', kanji:'侍' },
+      { word:'flash', kanji:'閃光' }, { word:'crimson', kanji:'深紅' },
+      { word:'moonlight', kanji:'月光' }, { word:'blossom', kanji:'桜花' },
+      { word:'dragon', kanji:'龍' }, { word:'tiger', kanji:'虎' },
+      { word:'thunder', kanji:'雷鳴' }, { word:'shadow', kanji:'影' },
+      { word:'phantom', kanji:'幻影' }, { word:'warrior', kanji:'武士' },
+      { word:'spirit', kanji:'精霊' }, { word:'inferno', kanji:'業火' },
+      { word:'katana', kanji:'刀' }, { word:'honor', kanji:'誇り' },
+      { word:'legend', kanji:'伝説' }, { word:'victory', kanji:'勝利' },
+      { word:'destiny', kanji:'運命' }, { word:'nightfall', kanji:'宵闇' },
+      { word:'storm', kanji:'嵐' }, { word:'phoenix', kanji:'不死鳥' },
+      { word:'blade', kanji:'刃' }, { word:'guardian', kanji:'守護者' },
+      { word:'shogun', kanji:'将軍' }, { word:'battle', kanji:'合戦' },
+      { word:'silence', kanji:'静寂' }, { word:'eternal', kanji:'永遠' },
+      { word:'rising', kanji:'暁' }, { word:'strike', kanji:'一閃' }
+    ];
+    const UI_TEXT = {
+      ja: {
+        waiting:'待機中', timeMode:'60秒 討伐戦', endlessMode:'無限 修行道',
+        time:'時間', kills:'討伐', score:'得点', soundOn:'音あり', soundOff:'消音', quit:'終了',
+        typeHint:'キーボードで直接タイプして敵を斬り伏せよ！',
+        introTag:'和風・斬撃タイピング', intro:'文字を打つたびに鋭い斬撃が敵を切り裂く！ コンボを繋げて刃を蒼・金・紅蓮へと昇華させよ。',
+        modeTimeTitle:'60秒 討伐戦', modeTimeDesc:'制限時間内に何体斬れるか挑むタイムアタック',
+        modeEndTitle:'無限 修行道', modeEndDesc:'時間無制限で心ゆくまで斬撃を極める', start:'抜刀して開始', enter:'[ Enter ] キーでも即座に開戦できます',
+        result:'戦果報告', resultTitle:'討伐完了', totalScore:'総合得点', totalKills:'討伐数', speed:'打鍵速度 (WPM)', accuracy:'正確率', maxCombo:'最大コンボ', retry:'再び斬る', back:'戻る',
+        boss:'覇王・黒龍', bossDefeated:'ボス討伐！', stageLabel:'STAGE', timeUp:'時間切れ・討伐終了', retreated:'戦線離脱'
+      },
+      en: {
+        waiting:'READY', timeMode:'60-Second Hunt', endlessMode:'Endless Training',
+        time:'TIME', kills:'KILLS', score:'SCORE', soundOn:'Sound ON', soundOff:'Muted', quit:'QUIT',
+        typeHint:'Type the word to unleash your blade!',
+        introTag:'JAPANESE-STYLE SLASH TYPING', intro:'Every keystroke unleashes a razor-sharp slash! Build combos and awaken your blade with Azure, Gold, and Crimson power.',
+        modeTimeTitle:'60-Second Hunt', modeTimeDesc:'Defeat as many enemies as possible before time runs out',
+        modeEndTitle:'Endless Training', modeEndDesc:'Master your slashes with no time limit', start:'DRAW YOUR BLADE', enter:'Press [ Enter ] to begin instantly',
+        result:'BATTLE RESULTS', resultTitle:'HUNT COMPLETE', totalScore:'TOTAL SCORE', totalKills:'DEFEATED', speed:'TYPING SPEED (WPM)', accuracy:'ACCURACY', maxCombo:'MAX COMBO', retry:'FIGHT AGAIN', back:'BACK',
+        boss:'Demon Dragon: KOKURYU', bossDefeated:'BOSS DEFEATED!', stageLabel:'STAGE', timeUp:'TIME UP - HUNT OVER', retreated:'RETREATED'
+      }
+    };
+    const STAGE_NAMES = { ja: ['桜花の道','紅蓮の谷','月影の森','修羅の城','天翔の峰'], en: ['BLOSSOM PATH','CRIMSON VALLEY','MOONSHADOW FOREST','DEMON CASTLE','SKYFALL PEAK'] };
+    function updateStageDisplay() {
+      const el = document.getElementById('stage-indicator');
+      if (!el) return;
+      const names = STAGE_NAMES[state.language] || STAGE_NAMES.ja;
+      const name = names[(state.stage - 1) % names.length];
+      el.textContent = `${UI_TEXT[state.language].stageLabel} ${state.stage} · ${name}`;
+    }
+
+    function applyLanguage() {
+      const t = UI_TEXT[state.language];
+      const en = state.language === 'en';
+      document.getElementById('btn-language').textContent = en ? '日本語' : 'EN';
+      const startLang = document.getElementById('start-language');
+      if (startLang) startLang.textContent = en ? '🌐 日本語' : '🌐 ENGLISH';
+      document.getElementById('mode-indicator').textContent = state.isPlaying ? (state.mode === 'time' ? t.timeMode : t.endlessMode) : t.waiting;
+      document.querySelector('#hud-stats .text-center:nth-child(1) .text-\\[10px\\]').textContent = t.time;
+      document.querySelector('#hud-stats .text-center:nth-child(3) .text-\\[10px\\]').textContent = t.kills;
+      document.querySelector('#hud-stats .text-center:nth-child(5) .text-\\[10px\\]').textContent = t.score;
+      document.getElementById('sound-label').textContent = sound.enabled ? t.soundOn : t.soundOff;
+      document.getElementById('btn-quit').textContent = t.quit;
+      document.querySelector('#word-panel p').textContent = t.typeHint;
+      document.querySelector('#start-screen .inline-flex span').textContent = t.introTag;
+      document.querySelector('#start-screen > div > p.text-xs').textContent = t.intro;
+      document.querySelector('#mode-time .font-brush').textContent = t.modeTimeTitle;
+      document.querySelector('#mode-time .text-\\[11px\\]').textContent = t.modeTimeDesc;
+      document.querySelector('#mode-endless .font-brush').textContent = t.modeEndTitle;
+      document.querySelector('#mode-endless .text-\\[11px\\]').textContent = t.modeEndDesc;
+      document.getElementById('btn-start').textContent = t.start;
+      document.querySelector('#start-screen p.text-\\[11px\\]').textContent = t.enter;
+      document.querySelector('#result-screen .text-xs').textContent = t.result;
+      document.getElementById('result-title').textContent = t.resultTitle;
+      const resultLabels = document.querySelectorAll('#result-screen .text-\\[11px\\]');
+      [t.totalScore,t.totalKills,t.speed,t.accuracy].forEach((v,i)=>{ if(resultLabels[i]) resultLabels[i].textContent=v; });
+      document.querySelector('#result-screen .flex.items-center.justify-between span:first-child').textContent = t.maxCombo;
+      document.getElementById('btn-retry').textContent = t.retry;
+      document.getElementById('btn-back-title').textContent = t.back;
+      document.documentElement.lang = en ? 'en' : 'ja';
+      if (state.currentWord) renderRomaji();
+      updateStageDisplay();
+      if (state.isPlaying) updateEnemyHp();
+    }
+    function toggleLanguage() {
+      state.language = state.language === 'ja' ? 'en' : 'ja';
+      applyLanguage();
+    }
+    document.getElementById('btn-language').addEventListener('click', toggleLanguage);
+    document.getElementById('start-language').addEventListener('click', toggleLanguage);
+
+    // DOM参照
+    const elRoot = document.getElementById('game-root');
+    const elStartScreen = document.getElementById('start-screen');
+    const elResultScreen = document.getElementById('result-screen');
+    const elHudStats = document.getElementById('hud-stats');
+    const elHudTime = document.getElementById('hud-time');
+    const elHudKills = document.getElementById('hud-kills');
+    const elHudScore = document.getElementById('hud-score');
+    const elModeIndicator = document.getElementById('mode-indicator');
+    const elBtnQuit = document.getElementById('btn-quit');
+    const elComboContainer = document.getElementById('combo-container');
+    const elComboCount = document.getElementById('combo-count');
+    const elFeverBadge = document.getElementById('fever-badge');
+    const elSlashTier = document.getElementById('slash-tier');
+    const elSlashTierLabel = document.getElementById('slash-tier-label');
+    const elEnemyHud = document.getElementById('enemy-hud');
+    const elEnemyName = document.getElementById('enemy-name');
+    const elEnemyHpText = document.getElementById('enemy-hp-text');
+    const elEnemyHpBar = document.getElementById('enemy-hp-bar');
+    const elEnemyNormal = document.getElementById('enemy-normal');
+    const elEnemySplitLeft = document.getElementById('enemy-split-left');
+    const elEnemySplitRight = document.getElementById('enemy-split-right');
+    const elWordPanel = document.getElementById('word-panel');
+    const elWordKana = document.getElementById('word-kana');
+    const elWordKanji = document.getElementById('word-kanji');
+    const elWordRomaji = document.getElementById('word-romaji');
+    const elMissOverlay = document.getElementById('miss-overlay');
+
+    // モード選択ボタン
+    const btnModeTime = document.getElementById('mode-time');
+    const btnModeEndless = document.getElementById('mode-endless');
+    function selectMode(mode) {
+      state.mode = mode;
+      if (mode === 'time') {
+        btnModeTime.className = 'mode-btn p-4 rounded-2xl border-2 border-rose-500 bg-rose-950/50 text-left transition';
+        btnModeEndless.className = 'mode-btn p-4 rounded-2xl border-2 border-white/15 bg-black/40 hover:border-rose-500/60 text-left transition';
+      } else {
+        btnModeEndless.className = 'mode-btn p-4 rounded-2xl border-2 border-rose-500 bg-rose-950/50 text-left transition';
+        btnModeTime.className = 'mode-btn p-4 rounded-2xl border-2 border-white/15 bg-black/40 hover:border-rose-500/60 text-left transition';
+      }
+    }
+    btnModeTime.addEventListener('click', () => selectMode('time'));
+    btnModeEndless.addEventListener('click', () => selectMode('endless'));
+
+    // サウンド切替
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      const on = sound.toggle();
+      document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = on ? '音あり' : '消音';
+    });
+
+    // ゲーム開始
+    function startGame() {
+      sound.playStart();
+      state.isPlaying = true;
+      state.timeLeft = 60;
+      state.startTime = Date.now();
+      state.score = 0;
+      state.kills = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.correctKeys = 0;
+      state.missKeys = 0;
+      state.isTransitioning = false;
+      state.bossActive = false;
+      state.bossHp = 0;
+      state.bossHpMax = 0;
+      state.stage = 1;
+
+      elStartScreen.classList.add('hidden');
+      document.getElementById('stage-indicator').classList.remove('hidden');
+      elResultScreen.classList.add('hidden');
+      elHudStats.classList.remove('hidden');
+      elBtnQuit.classList.remove('hidden');
+      elEnemyHud.classList.remove('hidden');
+      elWordPanel.classList.remove('hidden');
+      elSlashTier.classList.remove('hidden');
+      elModeIndicator.textContent = state.mode === 'time' ? UI_TEXT[state.language].timeMode : UI_TEXT[state.language].endlessMode;
+      applyLanguage();
+      elHudTime.textContent = state.mode === 'time' ? state.timeLeft : '∞';
+
+      updateHud();
+      spawnEnemy();
+
+      if (state.timerId) clearInterval(state.timerId);
+      if (state.mode === 'time') {
+        state.timerId = setInterval(() => {
+          state.timeLeft -= 1;
+          elHudTime.textContent = Math.max(0, state.timeLeft);
+          if (state.timeLeft <= 0) {
+            finishGame(UI_TEXT[state.language].timeUp);
+          }
+        }, 1000);
+      }
+    }
+
+    // 残りのローマ字（ガイド表示用）を取得
+    function getRemainingRomaji() {
+      let str = '';
+      for (let i = state.chunkIndex; i < state.chunks.length; i++) {
+        const pat = state.chunks[i].patterns[0];
+        if (i === state.chunkIndex) {
+          str += pat.slice(state.charIndexInChunk);
+        } else {
+          str += pat;
+        }
+      }
+      return str;
+    }
+
+    // 新しい敵と単語を出現させる
+    function spawnEnemy() {
+      const isBoss = state.bossActive || (state.kills > 0 && state.kills % 5 === 0);
+      if (isBoss && !state.bossActive) {
+        state.bossActive = true;
+        state.bossHpMax = 3;
+        state.bossHp = 3;
+      }
+      let word;
+      if (state.language === 'en') {
+        let entry = ENGLISH_WORDS[Math.floor(Math.random() * ENGLISH_WORDS.length)];
+        while (entry.kanji === state.lastWordKanji && ENGLISH_WORDS.length > 1) entry = ENGLISH_WORDS[Math.floor(Math.random() * ENGLISH_WORDS.length)];
+        word = { kanji: entry.kanji, kana: entry.word, furigana: entry.word.toUpperCase(), english: true };
+      } else {
+        do {
+          word = WORD_LIST[Math.floor(Math.random() * WORD_LIST.length)];
+        } while (word.kanji === state.lastWordKanji && WORD_LIST.length > 1);
+      }
+      state.lastWordKanji = word.kanji;
+      state.currentWord = word;
+      state.chunks = word.english ? word.kana.split('').map(ch => ({ patterns: [ch] })) : parseKanaToChunks(word.kana);
+      state.chunkIndex = 0;
+      state.charIndexInChunk = 0;
+      state.typedRomaji = '';
+
+      const remaining = getRemainingRomaji();
+      state.enemyHpMax = remaining.length;
+      state.enemyHp = remaining.length;
+      const enemy = state.bossActive ? {
+        name: UI_TEXT[state.language].boss,
+        svg: `<svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-[0_0_30px_rgba(168,85,247,0.9)]"><defs><linearGradient id="dragonGlow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#450a0a"/></linearGradient></defs><path d="M110 24 L78 65 L35 42 L58 100 L28 145 L82 132 L110 198 L138 132 L192 145 L162 100 L185 42 L142 65 Z" fill="url(#dragonGlow)" stroke="#fbbf24" stroke-width="5"/><path d="M65 58 L25 10 L88 42 M155 58 L195 10 L132 42" fill="none" stroke="#fef3c7" stroke-width="10"/><path d="M65 100 L100 110 L72 120 M155 100 L120 110 L148 120" fill="#fef08a"/><path d="M88 145 Q110 162 132 145" fill="none" stroke="#fef3c7" stroke-width="6"/><path d="M110 24 Q65 5 48 32 M110 24 Q155 5 172 32" fill="none" stroke="#c084fc" stroke-width="9"/></svg>`
+      } : ENEMIES[Math.floor(Math.random() * ENEMIES.length)];
+      elEnemyName.textContent = enemy.name;
+      elEnemyNormal.innerHTML = enemy.svg;
+      elEnemyNormal.classList.remove('hidden');
+      elEnemySplitLeft.classList.add('hidden');
+      elEnemySplitRight.classList.add('hidden');
+      elEnemySplitLeft.classList.remove('split-left');
+      elEnemySplitRight.classList.remove('split-right');
+      elEnemySplitLeft.innerHTML = enemy.svg;
+      elEnemySplitRight.innerHTML = enemy.svg;
+      elWordKana.textContent = word.english ? 'TYPE THE ENGLISH READING' : word.kana;
+      elWordKanji.innerHTML = word.english
+        ? `<ruby>${word.kanji}<rt class="font-cinzel text-[0.38em] tracking-normal text-amber-200">${word.furigana}</rt></ruby>`
+        : word.kanji;
+      renderRomaji();
+      updateEnemyHp();
+    }
+
+    // ローマ字の色分け表示
+    function renderRomaji() {
+      const remaining = getRemainingRomaji();
+      const typedHtml = state.typedRomaji
+        .split('')
+        .map(ch => `<span class="text-amber-400 text-glow-gold">${ch.toUpperCase()}</span>`)
+        .join('');
+      const remHtml = remaining
+        .split('')
+        .map((ch, idx) =>
+          idx === 0
+            ? `<span class="text-white underline decoration-rose-500 decoration-4 underline-offset-8">${ch.toUpperCase()}</span>`
+            : `<span class="text-slate-400">${ch.toUpperCase()}</span>`
+        )
+        .join('');
+      elWordRomaji.innerHTML = typedHtml + remHtml;
+      updateTypingProgress(remaining);
+    }
+
+    // 入力済み文字数と残り文字数を、数値とゲージで常時表示する。
+    function updateTypingProgress(remaining) {
+      const total = state.typedRomaji.length + remaining.length;
+      const done = state.typedRomaji.length;
+      const percent = total ? Math.round(done / total * 100) : 0;
+      const label = document.getElementById('typing-progress-label');
+      const count = document.getElementById('typing-progress-count');
+      const fill = document.getElementById('typing-progress-fill');
+      if (label) label.textContent = state.language === 'en' ? 'TYPING PROGRESS' : '入力進捗';
+      if (count) count.textContent = `${done} / ${total}  (${percent}%)`;
+      if (fill) fill.style.width = `${percent}%`;
+    }
+
+    function updateEnemyHp() {
+      const pct = Math.max(0, Math.round((state.enemyHp / state.enemyHpMax) * 100));
+      elEnemyHpBar.style.width = `${pct}%`;
+      elEnemyHpText.textContent = state.bossActive ? `${UI_TEXT[state.language].boss}  ${state.bossHp}/${state.bossHpMax}` : `HP ${state.enemyHp}/${state.enemyHpMax}`;
+      if (state.bossActive) elEnemyHpBar.style.width = `${Math.max(0, Math.round(state.bossHp / state.bossHpMax * 100))}%`;
+    }
+
+    function updateHud() {
+      elHudKills.textContent = state.kills;
+      elHudScore.textContent = state.score.toLocaleString();
+
+      if (state.combo > 0) {
+        elComboContainer.classList.remove('opacity-0');
+        elComboCount.textContent = state.combo;
+      } else {
+        elComboContainer.classList.add('opacity-0');
+      }
+
+      const style = getSlashStyle(state.combo);
+      elSlashTierLabel.textContent = style.label;
+      elSlashTierLabel.className = `text-xs sm:text-sm font-bold tracking-widest ${style.colorClass}`;
+
+      if (state.combo >= 15) {
+        elFeverBadge.classList.remove('hidden');
+        document.body.classList.add('fever-active');
+      } else {
+        elFeverBadge.classList.add('hidden');
+        document.body.classList.remove('fever-active');
+      }
+    }
+
+    // 画面シェイク発火
+    function triggerShake(heavy = false) {
+      elRoot.classList.remove('shake-light', 'shake-heavy');
+      void elRoot.offsetWidth;
+      elRoot.classList.add(heavy ? 'shake-heavy' : 'shake-light');
+    }
+
+    // 敵撃破（真っ二つアニメーション）
+    function handleEnemyKill() {
+      state.isTransitioning = true;
+      state.score += 500 + state.combo * 20;
+      if (state.bossActive) {
+        state.bossHp -= 1;
+        if (state.bossHp <= 0) {
+          state.bossActive = false;
+          state.kills += 1;
+          state.stage += 1;
+          state.score += 2500;
+        }
+      } else {
+        state.kills += 1;
+      }
+
+      sound.playKill();
+      spawnSlash(state.combo, true);
+      triggerShake(true);
+
+      elEnemyNormal.classList.add('hidden');
+      elEnemySplitLeft.classList.remove('hidden');
+      elEnemySplitRight.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        elEnemySplitLeft.classList.add('split-left');
+        elEnemySplitRight.classList.add('split-right');
+      });
+
+      updateHud();
+      updateStageDisplay();
+
+      setTimeout(() => {
+        if (!state.isPlaying) return;
+        state.isTransitioning = false;
+        if (state.bossActive) {
+          elEnemyNormal.classList.remove('hidden');
+          elEnemySplitLeft.classList.add('hidden');
+          elEnemySplitRight.classList.add('hidden');
+        }
+        spawnEnemy();
+      }, 420);
+    }
+
+    // キー入力判定
+    window.addEventListener('keydown', (e) => {
+      // スタート画面でEnter押下なら即開始
+      if (!state.isPlaying && !elStartScreen.classList.contains('hidden') && e.key === 'Enter') {
+        startGame();
+        return;
+      }
+
+      if (!state.isPlaying || state.isTransitioning) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.length !== 1) return;
+
+      const key = e.key.toLowerCase();
+      if (!/^[a-z-]$/.test(key)) return;
+
+      e.preventDefault();
+      const chunk = state.chunks[state.chunkIndex];
+      if (!chunk) return;
+
+      // 現在のチャンクで許容される候補を絞り込み
+      const validPatterns = chunk.patterns.filter(
+        p => p.length > state.charIndexInChunk && p[state.charIndexInChunk] === key
+      );
+
+      if (validPatterns.length > 0) {
+        // 正解！
+        chunk.patterns = validPatterns;
+        state.typedRomaji += key;
+        state.charIndexInChunk += 1;
+        state.correctKeys += 1;
+        state.combo += 1;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+        const isFever = state.combo >= 15;
+        state.score += (100 + state.combo * 5) * (isFever ? 2 : 1);
+
+        // チャンク完了判定
+        if (chunk.patterns.some(p => p.length === state.charIndexInChunk)) {
+          state.chunkIndex += 1;
+          state.charIndexInChunk = 0;
+        }
+
+        const remaining = getRemainingRomaji();
+        state.enemyHp = remaining.length;
+        updateEnemyHp();
+        renderRomaji();
+        updateHud();
+
+        if (state.chunkIndex >= state.chunks.length) {
+          handleEnemyKill();
+        } else {
+          sound.playSlash(state.combo);
+          spawnSlash(state.combo, false);
+          triggerShake(false);
+          elEnemyNormal.classList.remove('enemy-hit');
+          void elEnemyNormal.offsetWidth;
+          elEnemyNormal.classList.add('enemy-hit');
+        }
+      } else {
+        // ミスタイプ
+        state.missKeys += 1;
+        state.combo = 0;
+        sound.playMiss();
+        updateHud();
+        elMissOverlay.classList.remove('miss-flash');
+        void elMissOverlay.offsetWidth;
+        elMissOverlay.classList.add('miss-flash');
+      }
+    });
+
+    // ゲーム終了＆リザルト表示
+    function finishGame(titleText = UI_TEXT[state.language].resultTitle) {
+      state.isPlaying = false;
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+
+      document.body.classList.remove('fever-active');
+      const elapsedMin = Math.max((Date.now() - state.startTime) / 60000, 0.05);
+      const wpm = Math.round((state.correctKeys / 5) / elapsedMin);
+      const totalKeys = state.correctKeys + state.missKeys;
+      const accuracy = totalKeys > 0 ? Math.round((state.correctKeys / totalKeys) * 100) : 100;
+
+      document.getElementById('result-title').textContent = titleText;
+      document.getElementById('res-score').textContent = state.score.toLocaleString();
+      document.getElementById('res-kills').textContent = state.kills;
+      document.getElementById('res-wpm').textContent = wpm;
+      document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('res-max-combo').textContent = state.maxCombo;
+
+      elResultScreen.classList.remove('hidden');
+      elBtnQuit.classList.add('hidden');
+    }
+
+    function backToTitle() {
+      state.isPlaying = false;
+      if (state.timerId) clearInterval(state.timerId);
+      document.body.classList.remove('fever-active');
+      elResultScreen.classList.add('hidden');
+      elHudStats.classList.add('hidden');
+      elBtnQuit.classList.add('hidden');
+      elEnemyHud.classList.add('hidden');
+      elWordPanel.classList.add('hidden');
+      elSlashTier.classList.add('hidden');
+      elStartScreen.classList.remove('hidden');
+      elModeIndicator.textContent = '待機中';
+    }
+
+    document.getElementById('btn-start').addEventListener('click', startGame);
+    document.getElementById('btn-retry').addEventListener('click', startGame);
+    document.getElementById('btn-quit').addEventListener('click', () => finishGame(UI_TEXT[state.language].retreated));
+    document.getElementById('btn-back-title').addEventListener('click', backToTitle);
+
+    window.onload = function () {
+      applyLanguage();
+      animateFX();
+    };
+  </script>
+</body>
+</html>
